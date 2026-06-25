@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Midea 烤箱交互原型</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#f0f0f0; display:flex; flex-direction:column; align-items:center; min-height:100vh; font-family:sans-serif; }
+.header { background:#fff; width:100%; padding:14px 32px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #ddd; }
+.header h1 { font-size:15px; color:#333; font-weight:500; }
+.toggle-wrap { display:flex; align-items:center; gap:8px; font-size:12px; color:#888; cursor:pointer; margin-top:4px; }
+input[type=checkbox] { cursor:pointer; accent-color:#4a9eff; }
+.state-bar { background:#fff; border-radius:10px; padding:12px 24px; margin:20px 0 0; font-size:13px; color:#555; text-align:center; width:800px; box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+.state-bar strong { color:#222; }
+.breadcrumb { font-size:11px; color:#aaa; margin-top:4px; }
+.oven-container { position:relative; display:inline-block; margin:16px auto 32px; }
+.oven-img { display:block; width:800px; height:auto; user-select:none; }
+.hotspot { position:absolute; cursor:pointer; border-radius:4px; border:2px solid transparent; transition:border-color 0.15s, background 0.15s; }
+.hotspot:hover { border-color:rgba(74,158,255,0.85); background:rgba(74,158,255,0.12); }
+.show-all .hotspot { outline:2px dashed rgba(74,158,255,0.5); background:rgba(74,158,255,0.06); }
+.tooltip { display:none; position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.82); color:#fff; font-size:11px; padding:4px 10px; border-radius:5px; white-space:nowrap; z-index:20; pointer-events:none; }
+.hotspot:hover .tooltip { display:block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Midea 多功能烤箱 · 交互原型</h1>
+    <div class="breadcrumb" id="breadcrumb">主界面</div>
+  </div>
+  <label class="toggle-wrap">
+    <input type="checkbox" id="showHotspots" onchange="toggleHotspots()">
+    显示全部可交互区域
+  </label>
+</div>
+
+<div class="state-bar" id="stateBar">
+  当前：<strong id="stateName">主界面</strong> — 点击面板上的按键开始操作
+</div>
+
+<div class="oven-container" id="ovenContainer">
+  <img class="oven-img" id="ovenImg" src="资源_1.png" alt="烤箱面板">
+
+  <!-- ── 左侧硬件按键 ── -->
+  <div class="hotspot" style="left:13.2%;top:11%;width:11.5%;height:7.5%;" onclick="goState(2,'AUTO COOK 模式','点击食材开始，或按旋钮确认')">
+    <div class="tooltip">AUTO COOK — 自动烹饪</div>
+  </div>
+  <div class="hotspot" style="left:13.2%;top:20%;width:11.5%;height:7.5%;" onclick="goState(5,'MANUAL 模式 — 功能选择','选择 TOAST / AIR FRY 等功能')">
+    <div class="tooltip">TEMP SLICE — 手动温度/片数</div>
+  </div>
+  <div class="hotspot" style="left:13.2%;top:29%;width:11.5%;height:7.5%;" onclick="handleTimeDark()">
+    <div class="tooltip">TIME DARK. — 时间/深浅度</div>
+  </div>
+
+  <!-- ── 灯光按键 ── -->
+  <div class="hotspot" style="left:7.5%;top:18%;width:5%;height:12%;" onclick="toggleLight()">
+    <div class="tooltip">箱内灯光 开/关</div>
+  </div>
+
+  <!-- ── 图1 主界面：右侧功能列表 ── -->
+  <div class="hotspot state-1" style="left:57.5%;top:11%;width:8%;height:6%;" onclick="goState(4,'TOAST 模式','按旋钮开始烤面包')">
+    <div class="tooltip">TOAST</div>
+  </div>
+  <div class="hotspot state-1" style="left:65.5%;top:11%;width:8.5%;height:6%;" onclick="goState(4,'BAGEL 模式','按旋钮开始')">
+    <div class="tooltip">BAGEL</div>
+  </div>
+  <div class="hotspot state-1" style="left:57.5%;top:17%;width:8%;height:6%;" onclick="goState(3,'AIR FRY — 烹饪进行中','按旋钮暂停')">
+    <div class="tooltip">AIR FRY</div>
+  </div>
+  <div class="hotspot state-1" style="left:65.5%;top:17%;width:11%;height:6%;" onclick="goState(3,'KEEP WARM — 烹饪进行中','按旋钮暂停')">
+    <div class="tooltip">KEEP WARM</div>
+  </div>
+  <div class="hotspot state-1" style="left:57.5%;top:23%;width:7%;height:6%;" onclick="goState(3,'BAKE — 烹饪进行中','按旋钮暂停')">
+    <div class="tooltip">BAKE</div>
+  </div>
+  <div class="hotspot state-1" style="left:65.5%;top:23%;width:11%;height:6%;" onclick="goState(3,'DEHYDRATE — 烹饪进行中','按旋钮暂停')">
+    <div class="tooltip">DEHYDRATE</div>
+  </div>
+  <div class="hotspot state-1" style="left:57.5%;top:29%;width:8%;height:6%;" onclick="goState(3,'ROAST — 烹饪进行中','按旋钮暂停')">
+    <div class="tooltip">ROAST</div>
+  </div>
+  <div class="hotspot state-1" style="left:65.5%;top:29%;width:7%;height:6%;" onclick="goState(3,'PIZZA — 烹饪进行中','按旋钮暂停')">
+    <div class="tooltip">PIZZA</div>
+  </div>
+  <div class="hotspot state-1" style="left:57.5%;top:35%;width:8%;height:6%;" onclick="goState(3,'BROIL — 烹饪进行中','按旋钮暂停')">
+    <div class="tooltip">BROIL</div>
+  </div>
+  <div class="hotspot state-1" style="left:65.5%;top:35%;width:9%;height:6%;" onclick="goState(3,'REHEAT — 烹饪进行中','按旋钮暂停')">
+    <div class="tooltip">REHEAT</div>
+  </div>
+
+  <!-- ── 图2 AUTO COOK：食材列表 ── -->
+  <div class="hotspot state-2" style="left:26%;top:17%;width:9%;height:5%;display:none;" onclick="goState(3,'AUTO COOK · MUFFIN — 烹饪中','240°F · 20:00')">
+    <div class="tooltip">MUFFIN</div>
+  </div>
+  <div class="hotspot state-2" style="left:35%;top:17%;width:10%;height:5%;display:none;" onclick="goState(3,'AUTO COOK · FISH FILLET — 烹饪中','按旋钮暂停')">
+    <div class="tooltip">FISH FILLET</div>
+  </div>
+  <div class="hotspot state-2" style="left:26%;top:22%;width:9%;height:5%;display:none;" onclick="goState(3,'AUTO COOK · COOKIES — 烹饪中','按旋钮暂停')">
+    <div class="tooltip">COOKIES</div>
+  </div>
+  <div class="hotspot state-2" style="left:35%;top:22%;width:13%;height:5%;display:none;" onclick="goState(3,'AUTO COOK · FRENCH FRIES — 烹饪中','按旋钮暂停')">
+    <div class="tooltip">FRENCH FRIES</div>
+  </div>
+  <div class="hotspot state-2" style="left:26%;top:27%;width:10%;height:5%;display:none;" onclick="goState(3,'AUTO COOK · VEGGIES — 烹饪中','按旋钮暂停')">
+    <div class="tooltip">VEGGIES</div>
+  </div>
+  <div class="hotspot state-2" style="left:35%;top:27%;width:14%;height:5%;display:none;" onclick="goState(3,'AUTO COOK · CHICKEN WINGS — 烹饪中','按旋钮暂停')">
+    <div class="tooltip">CHICKEN WINGS</div>
+  </div>
+
+  <!-- ── 图5 MANUAL 功能选择 ── -->
+  <div class="hotspot state-5" style="left:57.5%;top:11%;width:8%;height:6%;display:none;" onclick="goState(4,'TOAST 模式','按旋钮开始烤面包')">
+    <div class="tooltip">TOAST</div>
+  </div>
+  <div class="hotspot state-5" style="left:57.5%;top:17%;width:8%;height:6%;display:none;" onclick="goState(3,'AIR FRY — 烹饪进行中','按旋钮暂停')">
+    <div class="tooltip">AIR FRY</div>
+  </div>
+  <div class="hotspot state-5" style="left:57.5%;top:23%;width:7%;height:6%;display:none;" onclick="goState(3,'BAKE — 烹饪进行中','按旋钮暂停')">
+    <div class="tooltip">BAKE</div>
+  </div>
+  <div class="hotspot state-5" style="left:57.5%;top:29%;width:8%;height:6%;display:none;" onclick="goState(6,'ROAST — 食材选择','选择食材类型')">
+    <div class="tooltip">ROAST — 进入食材选择</div>
+  </div>
+
+  <!-- ── 图6 食材选择 ── -->
+  <div class="hotspot state-6" style="left:26%;top:17%;width:8%;height:5%;display:none;" onclick="goState(7,'MANUAL · BEEF — 熟度选择','选择熟度后开始烹饪')">
+    <div class="tooltip">BEEF</div>
+  </div>
+  <div class="hotspot state-6" style="left:26%;top:22%;width:7%;height:5%;display:none;" onclick="goState(7,'MANUAL · PORK — 熟度选择','选择熟度后开始烹饪')">
+    <div class="tooltip">PORK</div>
+  </div>
+  <div class="hotspot state-6" style="left:26%;top:27%;width:10%;height:5%;display:none;" onclick="goState(7,'MANUAL · POULTRY — 熟度选择','选择熟度后开始烹饪')">
+    <div class="tooltip">POULTRY</div>
+  </div>
+  <div class="hotspot state-6" style="left:26%;top:32%;width:7%;height:5%;display:none;" onclick="goState(7,'MANUAL · FISH — 熟度选择','选择熟度后开始烹饪')">
+    <div class="tooltip">FISH</div>
+  </div>
+
+  <!-- ── 图7 熟度选择 ── -->
+  <div class="hotspot state-7" style="left:35%;top:11%;width:7%;height:5%;display:none;" onclick="goState(3,'RARE — 烹饪开始','按旋钮暂停')">
+    <div class="tooltip">RARE</div>
+  </div>
+  <div class="hotspot state-7" style="left:35%;top:16%;width:11%;height:5%;display:none;" onclick="goState(3,'MED. RARE — 烹饪开始','按旋钮暂停')">
+    <div class="tooltip">MED. RARE</div>
+  </div>
+  <div class="hotspot state-7" style="left:35%;top:21%;width:9%;height:5%;display:none;" onclick="goState(3,'MEDIUM — 烹饪开始','按旋钮暂停')">
+    <div class="tooltip">MEDIUM</div>
+  </div>
+  <div class="hotspot state-7" style="left:35%;top:26%;width:11%;height:5%;display:none;" onclick="goState(3,'MED. WELL — 烹饪开始','按旋钮暂停')">
+    <div class="tooltip">MED. WELL</div>
+  </div>
+  <div class="hotspot state-7" style="left:35%;top:31%;width:12%;height:5%;display:none;" onclick="goState(3,'WELL DONE — 烹饪开始','按旋钮暂停')">
+    <div class="tooltip">WELL DONE</div>
+  </div>
+
+  <!-- ── 旋钮 START/PAUSE ── -->
+  <div class="hotspot" style="left:73.5%;top:9%;width:14%;height:26%;" onclick="handleKnob()">
+    <div class="tooltip">旋钮 — START / PAUSE</div>
+  </div>
+
+  <!-- ── 电源按钮 ── -->
+  <div class="hotspot" style="left:91.5%;top:15%;width:5.5%;height:13%;" onclick="goState(1,'主界面','点击按键开始')">
+    <div class="tooltip">电源</div>
+  </div>
+</div>
+
+<script>
+const imgFiles = [null,'资源_1.png','资源_2.png','资源_3.png','资源_4.png','资源_5.png','资源_6.png','资源_7.png'];
+const breadcrumbs = [null,'主界面','主界面 › AUTO COOK','主界面 › 烹饪中','主界面 › TOAST','主界面 › MANUAL › 功能选择','主界面 › MANUAL › 食材选择','主界面 › MANUAL › 熟度选择'];
+let currentState = 1;
+let lightOn = false;
+
+function goState(n, name, hint) {
+  currentState = n;
+  document.getElementById('ovenImg').src = imgFiles[n];
+  document.getElementById('stateName').textContent = name;
+  document.getElementById('stateBar').innerHTML = '当前：<strong>' + name + '</strong>' + (hint ? ' — ' + hint : '');
+  document.getElementById('breadcrumb').textContent = breadcrumbs[n];
+  updateContextHotspots(n);
+}
+
+function updateContextHotspots(n) {
+  for(let i=1;i<=7;i++){
+    document.querySelectorAll('.state-'+i).forEach(el => el.style.display = 'none');
+  }
+  document.querySelectorAll('.state-'+n).forEach(el => el.style.display = 'block');
+}
+
+function handleKnob() {
+  if (currentState === 3) goState(1,'主界面','烹饪已暂停');
+  else goState(3,'烹饪进行中','按旋钮暂停');
+}
+
+function handleTimeDark() {
+  if (currentState === 5) goState(6,'MANUAL — 食材选择','选择食材');
+  else if (currentState === 6) goState(7,'MANUAL — 熟度选择','选择熟度');
+  else if (currentState === 7) goState(5,'MANUAL — 功能选择','重新选择');
+  else goState(5,'MANUAL 模式 — 功能选择','选择功能');
+}
+
+function toggleLight() {
+  lightOn = !lightOn;
+  document.getElementById('stateBar').innerHTML = '当前：<strong>' + document.getElementById('stateName').textContent + '</strong> — 箱内灯光：' + (lightOn ? '✦ 已开启' : '已关闭');
+}
+
+function toggleHotspots() {
+  const show = document.getElementById('showHotspots').checked;
+  document.getElementById('ovenContainer').classList.toggle('show-all', show);
+}
+
+updateContextHotspots(1);
+</script>
+</body>
+</html>
